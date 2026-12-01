@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASHEN ISLE — Survive 5 Nights</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="game" width="1280" height="720" tabindex="0" aria-label="Ashen Isle game canvas"></canvas>
+
+  <div id="hud">
+    <div id="vitals">
+      <div class="vital" id="hp-vital" role="meter" aria-label="Health" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <span class="vital-label">HP</span>
+        <div class="bar"><div class="fill hp" id="hp-bar"></div></div>
+        <span class="vital-value" id="hp-value">100 / 100</span>
+      </div>
+      <div class="vital" id="hunger-vital" role="meter" aria-label="Hunger" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <span class="vital-label">HUNGER</span>
+        <div class="bar"><div class="fill hunger" id="hunger-bar"></div></div>
+        <span class="vital-value" id="hunger-value">100 / 100</span>
+      </div>
+      <div class="vital" id="warmth-vital" role="meter" aria-label="Warmth" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+        <span class="vital-label">WARMTH</span>
+        <div class="bar"><div class="fill warmth" id="warmth-bar"></div></div>
+        <span class="vital-value" id="warmth-value">100 / 100</span>
+      </div>
+    </div>
+
+    <div id="objective">
+      <div id="objective-text">Build a campfire</div>
+      <div id="objective-detail">Gather 5 wood + 3 stone · Open crafting with Q.</div>
+      <div id="hint-bar">WASD move · E gather · Space attack · Q craft · F place</div>
+    </div>
+
+    <div id="clock-box">
+      <div id="clock-dial"><span id="clock-icon">☀</span></div>
+      <div id="clock-text">
+        <div id="clock-day">DAY 1 / 5</div>
+        <div id="clock-time">2:30 until nightfall</div>
+        <div id="weather-label">EMBER DUSK</div>
+      </div>
+      <div id="top-buttons">
+        <button id="craft-toggle" type="button" aria-expanded="false">CRAFT · Q</button>
+        <button id="mute-button" type="button" aria-pressed="false">SOUND ON · M</button>
+        <button id="pause-button" type="button">PAUSE · P</button>
+        <button id="help-button" type="button" aria-expanded="false">?</button>
+      </div>
+    </div>
+
+    <div id="how-to-play">
+      <h3>How to play</h3>
+      <p><b>Goal:</b> survive 5 nights, build the Signal Pyre (base + 8 fuel + flare) and light it on Night 5.</p>
+      <p><b>Move</b> WASD / arrows · <b>Gather</b> E · <b>Attack</b> Space · <b>Craft</b> Q · <b>Place</b> F · <b>Cook</b> C · <b>Eat</b> R · <b>Bandage</b> B · <b>Feed fox</b> T · <b>Sleep</b> Z · <b>Light pyre</b> L · <b>Pause</b> P · <b>Mute</b> M. Click to walk.</p>
+      <p><b>Watch:</b> hunger drains always; warmth drains at night and in ashfall — stay near fire. Wolves hunt at night, and they smell a sleeper even by a campfire: sleep is a risk, not a skip. Wounds linger: rest restores you only to 70 health — bandages and sleep heal the rest. A tame fox (feed it cooked fish) barks before they come. Ashfall storms drop ember shards — the only way to finish the pyre. A torch halves the night cold but burns out; the ember lantern needs an ember each night.</p>
+    </div>
+
+    <ul id="event-log" aria-live="polite"></ul>
+
+    <div id="inventory-box">
+      <div id="inventory-head">
+        <span>PACK</span>
+        <span>
+          <button id="inventory-prev" type="button" aria-label="Previous inventory page">‹</button>
+          <span id="inventory-page">1 / 1</span>
+          <button id="inventory-next" type="button" aria-label="Next inventory page">›</button>
+        </span>
+      </div>
+      <div id="inventory-grid"></div>
+      <div id="hotbar"></div>
+    </div>
+  </div>
+
+  <div id="craft-menu" hidden>
+    <div id="craft-panel">
+      <div id="craft-head">
+        <h2>Crafting</h2>
+        <button id="craft-close" type="button" aria-label="Close crafting">✕</button>
+      </div>
+      <div id="craft-grid"></div>
+      <p id="craft-hint">Crafted kits (campfire, shelter, pyre) are placed with F. Cooked meals need a campfire nearby.</p>
+    </div>
+  </div>
+
+  <div id="title-screen" class="overlay">
+    <div class="panel">
+      <div class="kicker">A VOLCANIC-ISLE SURVIVAL GAME</div>
+      <h1>ASHEN ISLE</h1>
+      <p class="tagline">Five nights. One fire. A boat that only comes when the sky is darkest.</p>
+      <ul class="features">
+        <li><b>3 vitals</b> — health, hunger, warmth — against day/night, ashfall and wolves</li>
+        <li><b>13 recipes</b> — axe to ember lantern, campfire to a 3-stage Signal Pyre</li>
+        <li><b>Tameable ash-fox</b> — feed it cooked fish; it warns you and marks resources</li>
+        <li><b>Ashfall storms &amp; volcano tremors</b> — danger that drops the ember you need</li>
+      </ul>
+      <button id="start-button" type="button">BEGIN — SURVIVE 5 NIGHTS</button>
+      <p class="controls">WASD move · E gather · Space attack · Q craft · F place · C cook · R eat · Z sleep · L light the pyre</p>
+    </div>
+  </div>
+
+  <div id="win-screen" class="overlay" hidden>
+    <div class="panel">
+      <div class="kicker">NIGHT 5 · THE SIGNAL HELD</div>
+      <h1>RESCUED</h1>
+      <p class="tagline" id="win-copy"></p>
+      <dl class="stats" id="win-stats"></dl>
+      <button id="win-restart" type="button">PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <div id="lose-screen" class="overlay" hidden>
+    <div class="panel">
+      <div class="kicker">THE ISLE KEEPS ITS OWN</div>
+      <h1>LOST TO THE ASH</h1>
+      <p class="tagline" id="lose-cause"></p>
+      <dl class="stats" id="lose-stats"></dl>
+      <button id="lose-restart" type="button">TRY AGAIN</button>
+    </div>
+  </div>
+
+  <div id="pause-screen" class="overlay" hidden>
+    <div class="panel">
+      <h1>PAUSED</h1>
+      <p class="tagline">The volcano waits. So does the night.</p>
+      <button id="resume-button" type="button">RESUME</button>
+    </div>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
